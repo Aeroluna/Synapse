@@ -16,17 +16,21 @@ internal static class MediaExtensions
 {
     private static readonly ConcurrentDictionary<string, Sprite> _spriteCache = new();
 
-    internal static async Task<MemoryStream> DownloadHash(
+    internal static async Task<MemoryStream> DownloadStream(
         string url,
-        string hash,
         Action<float>? progress,
         CancellationToken token)
     {
         using UnityWebRequest www = UnityWebRequest.Get(url);
         await www.SendAndVerify(progress, token);
 
-        MemoryStream stream = new(www.downloadHandler.data);
+        return new MemoryStream(www.downloadHandler.data);
+    }
 
+    internal static void ValidateHash(
+        this Stream stream,
+        string hash)
+    {
         using MD5 md5 = MD5.Create();
         string computed = BitConverter
             .ToString(md5.ComputeHash(stream))
@@ -38,7 +42,6 @@ internal static class MediaExtensions
         }
 
         stream.Position = 0;
-        return stream;
     }
 
     internal static Task Unzip(
@@ -92,6 +95,12 @@ internal static class MediaExtensions
             .Select(x => Convert.ToByte(key.Substring(x, 2), 16))
             .ToArray();
         return new CryptoStream(stream, aes.CreateDecryptor(hex, iv), CryptoStreamMode.Read);
+    }
+
+    internal static string ReplaceInvalidChars(this string filename)
+    {
+        string result = string.Join("_", filename.Split(Path.GetInvalidFileNameChars()));
+        return result.Replace(" ", "_");
     }
 
     internal static Sprite GetEmbeddedResourceSprite(string path)

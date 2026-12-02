@@ -53,7 +53,7 @@ services:
       - ./synapse/server/config:/config
     ports:
       - 1001:1001
-    stdin_open: true 
+    stdin_open: true
     tty: true
 ```
 
@@ -128,6 +128,10 @@ Listing appsettings:
         ]
       }
     ]
+  },
+  "StaticFiles": { // optional section to serve files from /wwwroot
+    "Enabled": true, // defaults to false
+    "ServeUnknownFileTypes" : true // defaults to false. needs to be true to serve uncommon file extensions like .vivify
   }
 }
 ```
@@ -277,7 +281,7 @@ Nested lists represent subcommands, e.g. `scores backup reload`.
   - `add [id] [username]` Manually add an ID/username to the whitelist.
   - `remove [options] [username] [role]` Remove a user from the whitelist. `-i` to search by ID instead.
 ### Scores
-- `scores` Requires `coordinator`. Refer to divisions by index, i.e. 0 = Casual, 1 = Experienced. 
+- `scores` Requires `coordinator`. Refer to divisions by index, i.e. 0 = Casual, 1 = Experienced.
   - `refresh [map index]` Resends map's leaderboard to all players. Uses current map index if not specified.
   - `remove [options] [division] [map index] [username]` Removes a score. Uses current map index if not specified. `-i` to search by ID instead.
   - `drop [division] [map index]` Drops all scores for a map. Uses current map index if not specified.

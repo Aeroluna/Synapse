@@ -215,9 +215,9 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
         _lastProgress = 0;
         _downloadProgress = 0;
         string unzipPath = _tmp.FullName;
-        string path = Path.Combine(_mapFolder, mapName);
-        FileInfo cacheAes = new(path + ".aes");
-        FileInfo cacheZip = new(path + ".zip");
+
+        string? pathAes = null;
+        string? pathZip = null;
         try
         {
             Download download =
@@ -225,14 +225,20 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
                 throw new InvalidOperationException($"No download found for game version [{Plugin.GameVersion}].");
             string url = download.Url;
 
+            string path = Path.Combine(_mapFolder, $"{mapName.ReplaceInvalidChars()}_{download.Hash[..7]}");
+            FileInfo cacheAes = new(path + ".aes");
+            FileInfo cacheZip = new(path + ".zip");
+            pathAes = cacheAes.FullName;
+            pathZip = cacheZip.FullName;
+
             if (!cacheAes.Exists && !cacheZip.Exists)
             {
                 _log.Debug($"Attempting to download [{map.Name}] from [{url}]");
-                using MemoryStream stream = await MediaExtensions.DownloadHash(
+                using MemoryStream stream = await MediaExtensions.DownloadStream(
                     url,
-                    download.Hash,
                     n => _downloadProgress = n * 0.95f,
                     token);
+                stream.ValidateHash(download.Hash);
                 bool decrypt = !string.IsNullOrEmpty(download.Key);
                 using FileStream fs = new(decrypt ? cacheAes.FullName : cacheZip.FullName, FileMode.CreateNew);
                 await stream.CopyToAsync(fs);
@@ -249,12 +255,14 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
 
                 _log.Debug($"Decrypting [{map.Name}]");
                 using FileStream stream = new(cacheAes.FullName, FileMode.Open);
+                stream.ValidateHash(download.Hash);
                 using CryptoStream cryptoStream = await MediaExtensions.Decrypt(stream, download.Key);
                 await MediaExtensions.Unzip(cryptoStream, _tmp.FullName, n => _downloadProgress = 0.95f + (n * 0.02f));
             }
             else if (cacheZip.Exists)
             {
                 using FileStream stream = new(cacheZip.FullName, FileMode.Open);
+                stream.ValidateHash(download.Hash);
                 await MediaExtensions.Unzip(stream, _tmp.FullName, n => _downloadProgress = 0.95f + (n * 0.02f));
             }
             else
@@ -364,9 +372,18 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
         {
             _log.Error($"Error downloading map [{map.Name}]\n{e}");
             _error = "ERROR!";
-            File.Delete(cacheAes.FullName);
-            File.Delete(cacheZip.FullName);
             _tmp.Purge();
+
+            if (pathAes != null)
+            {
+                File.Delete(pathAes);
+            }
+
+            if (pathZip != null)
+            {
+                File.Delete(pathZip);
+            }
+
             throw;
         }
     }

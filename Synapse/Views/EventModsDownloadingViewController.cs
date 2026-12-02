@@ -124,11 +124,11 @@ internal class EventModsDownloadingViewController : EventDownloadingViewControll
             int iteration = i;
             try
             {
-                using MemoryStream stream = await MediaExtensions.DownloadHash(
+                using MemoryStream stream = await MediaExtensions.DownloadStream(
                     url,
-                    mod.Hash,
                     n => DownloadProgress = (iteration + (n * 0.5f)) / count,
                     token);
+                stream.ValidateHash(mod.Hash);
                 DownloadText = $"Unzipping {mod.Id}... ({iteration + 1}/{count})";
                 await MediaExtensions.Unzip(
                     stream,
