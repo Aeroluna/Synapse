@@ -22,6 +22,7 @@ internal class MenuPrefabManager : IDisposable
         $"{Path.DirectorySeparatorChar}Synapse{Path.DirectorySeparatorChar}Bundles";
 
     private static readonly int _eliminated = Animator.StringToHash("eliminated");
+    private static readonly int _mapIndex = Animator.StringToHash("mapIndex");
 
     private readonly CancellationTokenManager _cancellationTokenManager;
     private readonly GlobalParticleManager.ParticleHold _particleHold;
@@ -67,7 +68,9 @@ internal class MenuPrefabManager : IDisposable
         _particleHold = particleHold;
         _menuMusicManager = menuMusicManager;
         listingManager.ListingFound += OnListingFound;
-        networkManager.EliminatedUpdated += Refresh;
+        networkManager.EliminatedUpdated += Update;
+        networkManager.MapUpdated += OnMapUpdated;
+        networkManager.StageUpdated += OnStageUpdated;
     }
 
     internal event Action<bool>? Loaded
@@ -95,7 +98,9 @@ internal class MenuPrefabManager : IDisposable
     public void Dispose()
     {
         _listingManager.ListingFound -= OnListingFound;
-        _networkManager.EliminatedUpdated -= Refresh;
+        _networkManager.EliminatedUpdated -= Update;
+        _networkManager.MapUpdated -= OnMapUpdated;
+        _networkManager.StageUpdated -= OnStageUpdated;
     }
 
     internal void Reset(bool clearPrefab)
@@ -242,11 +247,6 @@ internal class MenuPrefabManager : IDisposable
             SetPrefabActive(false);
         }
 
-        if (Animator != null)
-        {
-            Animator.SetBool(_eliminated, _networkManager.Status.Stage is PlayStatus { Eliminated: true });
-        }
-
         return;
 
         void SetPrefabActive(bool value)
@@ -256,6 +256,27 @@ internal class MenuPrefabManager : IDisposable
                 _prefab.SetActive(value);
             }
         }
+    }
+
+    private void OnMapUpdated(int _, Map _1)
+    {
+        Update();
+    }
+
+    private void OnStageUpdated(IStageStatus _)
+    {
+        Update();
+    }
+
+    private void Update()
+    {
+        if (Animator == null)
+        {
+            return;
+        }
+
+        Animator.SetBool(_eliminated, _networkManager.Status.Stage is PlayStatus { Eliminated: true });
+        Animator.SetInteger(_mapIndex, _networkManager.Status.Stage is PlayStatus status ? status.Index : -1);
     }
 
     private void OnListingFound(Listing? listing)
