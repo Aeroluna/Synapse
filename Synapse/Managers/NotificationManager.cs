@@ -155,7 +155,11 @@ internal class NotificationManager : MonoBehaviour
             canvas.renderMode = RenderMode.WorldSpace;
             RectTransform rectTransform = (RectTransform)canvas.transform;
             rectTransform.localScale = new Vector3(0.01f, 0.01f, 0.01f);
+#if LATEST
+            TextMeshProUGUI textMesh = BeatSaberUI.CreateCurvedUIText(rectTransform, string.Empty);
+#else
             TextMeshProUGUI textMesh = BeatSaberUI.CreateText(rectTransform, string.Empty, Vector2.zero);
+#endif
             textMesh.gameObject.layer = 5;
             textMesh.alignment = TextAlignmentOptions.Center;
             textMesh.fontSize = 15;

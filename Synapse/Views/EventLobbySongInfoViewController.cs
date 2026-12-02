@@ -144,8 +144,13 @@ internal class EventLobbySongInfoViewController : BSMLAutomaticViewController
 
             _songText.enableAutoSizing = true;
             _authorText.enableAutoSizing = true;
+#if LATEST
+            _songText.textWrappingMode = TextWrappingModes.NoWrap;
+            _authorText.textWrappingMode = TextWrappingModes.NoWrap;
+#else
             _songText.enableWordWrapping = false;
             _authorText.enableWordWrapping = false;
+#endif
             _songText.fontSizeMin = _songText.fontSize / 4;
             _songText.fontSizeMax = _songText.fontSize;
             _authorText.fontSizeMin = _authorText.fontSize / 4;

@@ -218,7 +218,11 @@ internal static class MediaExtensions
         Action<float>? progress,
         CancellationToken token)
     {
+#if LATEST
+        _ = www.SendWebRequest();
+#else
         www.SendWebRequest();
+#endif
         while (!www.isDone)
         {
             if (token.IsCancellationRequested)

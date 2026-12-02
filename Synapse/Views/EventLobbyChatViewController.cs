@@ -328,12 +328,11 @@ internal class EventLobbyChatViewController : BSMLAutomaticViewController
 
     private void OnStageUpdated(IStageStatus stageStatus)
     {
-        UnityMainThreadTaskScheduler.Factory.StartNew(
-            () =>
-            {
-                _replayIntroObject.SetActive(stageStatus is not IntroStatus);
-                _replayOutroObject.SetActive(stageStatus is FinishStatus);
-            });
+        UnityMainThreadTaskScheduler.Factory.StartNew(() =>
+        {
+            _replayIntroObject.SetActive(stageStatus is not IntroStatus);
+            _replayOutroObject.SetActive(stageStatus is FinishStatus);
+        });
     }
 
     [UsedImplicitly]
@@ -349,8 +348,9 @@ internal class EventLobbyChatViewController : BSMLAutomaticViewController
 
         bool scrollToEnd = AtEnd();
         float heightLost = 0;
-        _messages.Where(n => n.ChatMessage.Id == id).Do(
-            n =>
+        _messages
+            .Where(n => n.ChatMessage.Id == id)
+            .Do(n =>
             {
                 TextMeshProUGUI textMesh = n.TextMesh;
                 float height = textMesh.rectTransform.rect.height;
@@ -495,12 +495,14 @@ internal class EventLobbyChatViewController : BSMLAutomaticViewController
                     }
                     else if (_disabledPriorityMessages.Count == 0)
                     {
-                        TextMeshProUGUI prio =
-                            BeatSaberUI.CreateText(
-                                (RectTransform)_priorityBg.transform,
-                                content,
-                                Vector2.zero);
+                        RectTransform parent = (RectTransform)_priorityBg.transform;
+#if LATEST
+                        TextMeshProUGUI prio = BeatSaberUI.CreateCurvedUIText(parent, content);
+                        prio.textWrappingMode = TextWrappingModes.Normal;
+#else
+                        TextMeshProUGUI prio = BeatSaberUI.CreateText(parent, content, Vector2.zero);
                         prio.enableWordWrapping = true;
+#endif
                         prio.richText = true;
                         prio.color = color;
                         prio.alignment = TextAlignmentOptions.Left;
@@ -537,12 +539,14 @@ internal class EventLobbyChatViewController : BSMLAutomaticViewController
                 }
                 else
                 {
-                    TextMeshProUGUI text =
-                        BeatSaberUI.CreateText(
-                            (RectTransform)_textObject.transform,
-                            content,
-                            Vector2.zero);
+                    RectTransform parent = (RectTransform)_textObject.transform;
+#if LATEST
+                    TextMeshProUGUI text = BeatSaberUI.CreateCurvedUIText(parent, content);
+                    text.textWrappingMode = TextWrappingModes.Normal;
+#else
+                    TextMeshProUGUI text = BeatSaberUI.CreateText(parent, content, Vector2.zero);
                     text.enableWordWrapping = true;
+#endif
                     text.richText = true;
                     text.color = color;
                     text.alignment = TextAlignmentOptions.Left;

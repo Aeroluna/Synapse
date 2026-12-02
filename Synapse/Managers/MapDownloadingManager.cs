@@ -225,7 +225,9 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
                 throw new InvalidOperationException($"No download found for game version [{Plugin.GameVersion}].");
             string url = download.Url;
 
-            string path = Path.Combine(_mapFolder, $"{mapName.ReplaceInvalidChars()}_{download.Hash[..7]}");
+            string path = Path.Combine(
+                _mapFolder,
+                $"{mapName.ReplaceInvalidChars()}_{download.Hash.Substring(download.Hash.Length - 7)}");
             FileInfo cacheAes = new(path + ".aes");
             FileInfo cacheZip = new(path + ".zip");
             pathAes = cacheAes.FullName;
@@ -294,8 +296,8 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
             // just throw that shit into the first pack we find, who cares
             // it just needs a pack for some reason
             BeatmapLevelsRepository allLoadedRepository = _beatmapLevelsModel._allLoadedBeatmapLevelsRepository ??
-                                                 throw new InvalidOperationException(
-                                                     "No repository found.");
+                                                          throw new InvalidOperationException(
+                                                              "No repository found.");
             BeatmapLevelsRepository allExistingRepository = _beatmapLevelsModel._allExistingBeatmapLevelsRepository ??
                                                             throw new InvalidOperationException(
                                                                 "No repository found.");
@@ -305,14 +307,15 @@ internal sealed class MapDownloadingManager : IDisposable, ITickable
             allExistingRepository._idToBeatmapLevel[beatmapLevel.levelID] = beatmapLevel;
             allExistingRepository._beatmapLevelIdToBeatmapLevelPackId[beatmapLevel.levelID] = beatmapLevelPack.packID;
 
-            List<BeatmapKey> beatmapKeys = map.Keys.Select(
-                n =>
+            List<BeatmapKey> beatmapKeys = map
+                .Keys.Select(n =>
                 {
                     BeatmapCharacteristicSO characteristic =
                         _customLevelLoader._beatmapCharacteristicCollection.GetBeatmapCharacteristicBySerializedName(
                             n.Characteristic);
                     return new BeatmapKey(beatmapLevel.levelID, characteristic, (BeatmapDifficulty)n.Difficulty);
-                }).ToList();
+                })
+                .ToList();
 #else
             CustomPreviewBeatmapLevel beatmapLevel;
             if (_songCoreLoader != null)

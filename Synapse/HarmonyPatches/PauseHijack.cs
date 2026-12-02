@@ -27,10 +27,12 @@ internal class PauseHijack : IAffinity, IInitializable
     {
         const string warning =
             "<color=\"red\">WARNING\nQuitting will submit your current score.\nAre you sure you want to quit?</color>";
-        TextMeshProUGUI textMesh = BeatSaberUI.CreateText(
-            (RectTransform)_pauseMenuManager.transform.Find("Wrapper/MenuWrapper/Canvas"),
-            warning,
-            Vector2.zero);
+        RectTransform parent = (RectTransform)_pauseMenuManager.transform.Find("Wrapper/MenuWrapper/Canvas");
+#if LATEST
+        TextMeshProUGUI textMesh = BeatSaberUI.CreateCurvedUIText(parent, warning);
+#else
+        TextMeshProUGUI textMesh = BeatSaberUI.CreateText(parent, warning, Vector2.zero);
+#endif
         textMesh.alignment = TextAlignmentOptions.Center;
         textMesh.fontSize = 6;
         textMesh.transform.position = new Vector3(0, 2f, 2f);
